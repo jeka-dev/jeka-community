@@ -1,0 +1,1 @@
+{"type":"object","additionalProperties":false,"required":["title","body","mentions","draft"],"properties":{"title":{"type":"string"},"body":{"type":"string"},"mentions":{"type":"string"},"draft":{"type":"string"}}}

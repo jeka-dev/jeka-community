@@ -32,3 +32,21 @@ La même action lit [GoatCounter](https://jeka.goatcounter.com), qui compte les 
 2. L'ajouter dans ce dépôt comme secret, sous le nom `GOATCOUNTER_TOKEN`.
 
 Sans ce secret, l'action ignore cette partie et sauvegarde seulement le trafic GitHub.
+
+## Proposition de la semaine
+
+Chaque lundi matin, l'action `weekly-proposal` lance l'agent `growth-lead` (`.claude/agents/growth-lead.md`). Il lit les
+chiffres, cherche qui parle de JeKa, et ouvre une issue avec **une seule action** à faire et sa preuve. Il ne publie rien : il
+n'a ni terminal, ni token GitHub.
+
+- Fermer l'issue comme *completed* (fait) ou *not planned* (refusé), avec un commentaire si besoin : l'agent en tient compte.
+- Tant que ce dépôt est public, l'issue ne montre pas le brouillon du post.
+
+### Mise en place
+
+Ajouter un de ces deux secrets :
+
+- `CLAUDE_CODE_OAUTH_TOKEN` : utilise l'abonnement Claude. Lancer `claude setup-token` dans un terminal pour l'obtenir.
+- `ANTHROPIC_API_KEY` : clé de la console Anthropic, facturée à l'usage. Dépense plafonnée à 2 dollars par passage.
+
+Sans secret, l'action ne fait rien.
