@@ -11,6 +11,7 @@ TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 gh api "repos/$REPO/traffic/views" > "$TMP/views.json"
 gh api "repos/$REPO/traffic/clones" > "$TMP/clones.json"
 gh api "repos/$REPO/traffic/popular/referrers" > "$TMP/referrers.json"
+gh api "repos/$REPO/traffic/popular/paths" > "$TMP/paths.json"
 gh api "repos/$REPO" > "$TMP/repo.json"
 
 # merge FICHIER ENTETE NB_COLONNES_CLE : les nouvelles lignes (stdin) remplacent les anciennes de même clé.
@@ -35,6 +36,10 @@ jq -rn --arg today "$TODAY" --slurpfile v "$TMP/views.json" --slurpfile c "$TMP/
 # Attention : totaux glissants sur 14 jours, pas des chiffres du jour.
 jq -r --arg d "$TODAY" '.[] | [$d, (.referrer | gsub(",";" ")), .count, .uniques] | join(",")' "$TMP/referrers.json" |
   merge data/referrers.csv "snapshot_date,referrer,views_14d,unique_visitors_14d" 2
+
+# Les 10 pages les plus vues seulement (limite de GitHub), aussi en total glissant sur 14 jours.
+jq -r --arg d "$TODAY" '.[] | [$d, (.path | gsub(",";"%2C")), .count, .uniques] | join(",")' "$TMP/paths.json" |
+  merge data/pages.csv "snapshot_date,path,views_14d,unique_visitors_14d" 2
 
 jq -r --arg d "$TODAY" '[$d, .stargazers_count, .forks_count] | join(",")' "$TMP/repo.json" |
   merge data/stars.csv "date,stars,forks" 1

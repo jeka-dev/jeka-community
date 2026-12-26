@@ -8,6 +8,7 @@ GitHub ne garde que 14 jours de trafic. L'action `save-traffic` le sauvegarde ch
 
 - `traffic.csv` : vues et clones par jour (jours terminés uniquement)
 - `referrers.csv` : provenance des visiteurs, en total glissant sur 14 jours à la date du relevé
+- `pages.csv` : les 10 pages du dépôt les plus vues, en total glissant sur 14 jours à la date du relevé
 - `stars.csv` : stars et forks à la date du relevé
 
 ### Mise en place
