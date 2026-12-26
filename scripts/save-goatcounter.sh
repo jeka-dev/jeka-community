@@ -14,8 +14,12 @@ get() {
   local path="$1"; shift
   sleep 0.4
   local args=(); for p in "$@"; do args+=(--data-urlencode "$p"); done
-  curl -sS --fail-with-body --retry 3 --max-time 30 -G "$BASE/$path" "${args[@]}" \
-    -H 'Content-Type: application/json' -H "Authorization: Bearer $GOATCOUNTER_TOKEN"
+  if ! curl -sS --fail-with-body --retry 3 --max-time 30 -G "$BASE/$path" "${args[@]}" \
+    -H 'Content-Type: application/json' -H "Authorization: Bearer $GOATCOUNTER_TOKEN" > "$TMP/response"; then
+    echo "::error::GoatCounter a refusé $path ($*) : $(head -c 300 "$TMP/response" | tr '\r\n' '  ')" >&2
+    return 1
+  fi
+  cat "$TMP/response"
 }
 
 # Le premier jour demandé peut être tronqué (fuseau horaire du compte) et le jour en cours est incomplet : on les écarte.
