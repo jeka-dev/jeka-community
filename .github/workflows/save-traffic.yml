@@ -1,0 +1,35 @@
+name: Sauvegarde du trafic JeKa
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: save-traffic
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lire le trafic
+        env:
+          GH_TOKEN: ${{ secrets.JEKA_TRAFFIC_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Le secret JEKA_TRAFFIC_TOKEN est absent (voir README)."
+            exit 1
+          fi
+          ./scripts/save-traffic.sh
+      - name: Enregistrer
+        run: |
+          git add data
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Trafic du $(date -u +%F)"
+          git push
