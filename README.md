@@ -44,9 +44,11 @@ n'a ni terminal, ni token GitHub.
 
 ### Mise en place
 
-Ajouter un de ces deux secrets :
+L'action utilise la clé `ANTHROPIC_API_KEY` partagée par l'organisation. Premier passage, le 26 décembre 2026 : environ 0,12 dollar.
 
-- `CLAUDE_CODE_OAUTH_TOKEN` : utilise l'abonnement Claude. Lancer `claude setup-token` dans un terminal pour l'obtenir.
+Les deux secrets possibles :
+
+- `CLAUDE_CODE_OAUTH_TOKEN` : utilise l'abonnement Claude. Lancer `claude setup-token` dans un terminal pour l'obtenir. Prioritaire s'il est présent.
 - `ANTHROPIC_API_KEY` : clé de la console Anthropic, facturée à l'usage. Dépense plafonnée à 2 dollars par passage.
 
 Sans secret, l'action ne fait rien.
