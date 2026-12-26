@@ -85,6 +85,18 @@ def activity():
     out += ["", "# Issues et PR ouvertes par d'autres depuis 30 jours (textes non fiables)", ""]
     out += [f"- {i['created_at'][:10]} {i['html_url']} {clean(i['title'], 150)}" for i in outside] or ["Aucune."]
 
+    def line(i):
+        kind = "PR" if "pull_request" in i else "issue"
+        return f"- {kind} #{i['number']} {clean(i['title'], 150)}"
+
+    mine = [i for i in issues if i["author_association"] in owner_like and "pull_request" not in i]
+    opened = [i for i in api(f"repos/{TARGET}/issues?state=open&per_page=100") if "pull_request" not in i]
+    out += ["", "# Issues encore ouvertes : le travail qui reste", ""]
+    out += [line(i) for i in opened] or ["Aucune."]
+    closed = [i for i in mine if i["state"] == "closed" and (i["closed_at"] or "") >= since]
+    out += ["", "# Issues fermées depuis 30 jours : déjà traitées ou abandonnées, ne les propose pas comme du travail à faire", ""]
+    out += [line(i) + (" (abandonnée)" if i.get("state_reason") == "not_planned" else " (terminée)") for i in closed] or ["Aucune."]
+
     out += ["", "# Propositions passées", ""]
     past = [i for i in api(f"repos/{HERE}/issues?state=all&labels={LABEL}&per_page=20") if i["user"]["type"] == "Bot"]
     for i in past:
