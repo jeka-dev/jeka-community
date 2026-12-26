@@ -25,7 +25,19 @@ jobs:
             exit 1
           fi
           ./scripts/save-traffic.sh
+      - name: Lire GoatCounter
+        if: ${{ !cancelled() }}
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: |
+          if [ -z "$GOATCOUNTER_TOKEN" ]; then
+            echo "::notice::Le secret GOATCOUNTER_TOKEN est absent : visites du site et de la doc non sauvegardées (voir README)."
+            exit 0
+          fi
+          ./scripts/save-goatcounter.sh
+      # Même si une des deux lectures échoue, garder ce que l'autre a rapporté.
       - name: Enregistrer
+        if: ${{ !cancelled() }}
         run: |
           git add data
           git diff --cached --quiet && exit 0
